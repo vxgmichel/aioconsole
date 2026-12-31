@@ -128,13 +128,9 @@ def run_apython(args=None):
     if namespace.prompt_control:
         # Keep stdout as user's locale
         for stream in (sys.stdin, sys.stderr):
-            reconfig = getattr(stream, "reconfigure", None)
-            if reconfig is None:
-                continue
             # UTF-8 is only required for rlwrap pipes.
-            if stream.isatty():
-                continue
-            reconfig(encoding="utf-8")
+            if hasattr(stream, "reconfigure") and not stream.isatty():
+                stream.reconfigure(encoding="utf-8", errors=stream.errors)
 
     try:
         sys._argv = sys.argv
