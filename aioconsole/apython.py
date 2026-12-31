@@ -125,6 +125,13 @@ def run_apython(args=None):
         code = run_apython_in_subprocess(args, namespace.prompt_control)
         sys.exit(code)
 
+    if namespace.prompt_control:
+        # Keep stdout as user's locale
+        for stream in (sys.stdin, sys.stderr):
+            # UTF-8 is only required for rlwrap pipes.
+            if hasattr(stream, "reconfigure") and not stream.isatty():
+                stream.reconfigure(encoding="utf-8", errors=stream.errors)
+
     try:
         sys._argv = sys.argv
         sys._path = sys.path
